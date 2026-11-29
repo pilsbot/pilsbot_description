@@ -28,6 +28,16 @@
   <xacro:if value="${str(cameras) not in ['True', 'False']}">
     ${xacro.fatal("pilsbot.urdf.xacro: argument 'cameras' must be 'true' or 'false', got '" + str(cameras) + "'")}
   </xacro:if>
+  <!-- gazebo only: update rate [Hz] of the two colour cameras, the OAK's
+       colour camera and the CSI front camera. 30 is the robot's rate. 15
+       renders them on the mono and depth cameras' ticks, which makes the
+       sim faster (pilsbot_simulation's sim.launch.py defaults to it; its
+       README has the numbers). Only 15 or 30 (ADR 0009). -->
+  <xacro:arg name="color_camera_rate" default="30"/>
+  <xacro:property name="color_camera_rate" value="$(arg color_camera_rate)"/>
+  <xacro:if value="${str(color_camera_rate) not in ['15', '30']}">
+    ${xacro.fatal("pilsbot.urdf.xacro: argument 'color_camera_rate' must be '15' or '30', got '" + str(color_camera_rate) + "'")}
+  </xacro:if>
   <!-- Robot profile: geometry, steering calibration and device ports of this
        physical Pilsbot. Launch files pass the selected profile's path. -->
   <xacro:arg name="robot_profile" default="$(find pilsbot_description)/profiles/pilsbot.yaml"/>
@@ -357,6 +367,6 @@
 
   <xacro:if value="${hardware == 'gazebo'}">
     <xacro:pilsbot_gazebo config="$(arg controller_config)" overrides="$(arg controller_overrides)"
-                          cameras="${cameras}"/>
+                          cameras="${cameras}" color_camera_rate="${color_camera_rate}"/>
   </xacro:if>
 </robot>
