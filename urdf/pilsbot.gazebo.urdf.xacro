@@ -75,8 +75,9 @@
   <!-- config: file name in pilsbot_control/config. overrides: params file
        with the robot profile's controller geometry and use_sim_time, written
        by the launch. gz_ros2_control loads both, in this order.
-       cameras: false leaves out the camera sensors and nothing else. -->
-  <xacro:macro name="pilsbot_gazebo" params="config overrides cameras">
+       cameras: false leaves out the camera sensors and nothing else.
+       color_camera_rate: update rate [Hz] of oak_rgb and front_camera. -->
+  <xacro:macro name="pilsbot_gazebo" params="config overrides cameras color_camera_rate">
     <gazebo>
       <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
         <parameters>$(find pilsbot_control)/config/${config}</parameters>
@@ -113,11 +114,11 @@
 
     <xacro:if value="${cameras}">
     <!-- OAK-D Lite at the mjpeg_node defaults: colour 1080p ISP-scaled 2/3
-         at 30 fps (HFOV 69 deg), mono 400p at 15 fps (HFOV 73 deg), stereo
-         depth aligned to the left mono camera. -->
+         at 30 fps (HFOV 69 deg; color_camera_rate), mono 400p at 15 fps
+         (HFOV 73 deg), stereo depth aligned to the left mono camera. -->
     <xacro:pilsbot_camera name="oak_rgb" link="oak_rgb_camera_frame"
                           frame_id="oak_rgb_camera_optical_frame" topic="camera/color/image_raw"
-                          hfov="1.20" width="1280" height="720" format="R8G8B8" rate="30"/>
+                          hfov="1.20" width="1280" height="720" format="R8G8B8" rate="${color_camera_rate}"/>
     <xacro:pilsbot_camera name="oak_left" link="oak_left_camera_frame"
                           frame_id="oak_left_camera_optical_frame" topic="camera/left/image_rect"
                           hfov="1.27" width="640" height="400" format="L8" rate="15"/>
@@ -129,7 +130,7 @@
                           hfov="1.27" width="640" height="400" format="R_FLOAT32" rate="15"/>
 
     <!-- CSI camera on the front frame bar at jetson_camera_launch.py's output
-         (1280x720, 30 fps). Field of view from the robot's calibration,
+         (1280x720, 30 fps; color_camera_rate). Field of view from the robot's calibration,
          jetson_camera camera_info/camera.yaml (1920x1080, fx 2570.36013),
          scaled to the output width as jetson_camera does: fx 1713.573.
          Gazebo makes fy = fx and centres the principal point (the robot's:
@@ -139,7 +140,7 @@
     <xacro:pilsbot_camera name="front_camera" link="front_camera_link"
                           frame_id="front_camera_optical_frame" topic="front_camera/image_raw"
                           hfov="${2 * atan(csi_width / 2 / csi_fx)}"
-                          width="${csi_width}" height="720" format="R8G8B8" rate="30"
+                          width="${csi_width}" height="720" format="R8G8B8" rate="${color_camera_rate}"
                           near="0.05" far="50.0"/>
     </xacro:if>
   </xacro:macro>
