@@ -80,6 +80,28 @@
     <xacro:pilsbot_wheel_surface link="rear_wheel_left"/>
     <xacro:pilsbot_wheel_surface link="rear_wheel_right"/>
 
+    <!-- SPIKE pilsbot_simulation#19: GNSS and IMU, noise-free (the sim's
+         relay adds the M8/BNO085 errors), not behind cameras. The world
+         needs <spherical_coordinates> and the NavSat and Imu systems. The
+         IMU's orientation is relative to its pose at spawn (no
+         <orientation_reference_frame>). -->
+    <gazebo reference="gps">
+      <sensor name="navsat" type="navsat">
+        <always_on>true</always_on>
+        <update_rate>1</update_rate>
+        <topic>navsat</topic>
+        <ignition_frame_id>gps</ignition_frame_id>
+      </sensor>
+    </gazebo>
+    <gazebo reference="imu_link">
+      <sensor name="imu" type="imu">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <topic>imu</topic>
+        <ignition_frame_id>imu_link</ignition_frame_id>
+      </sensor>
+    </gazebo>
+
     <xacro:if value="${cameras}">
     <!-- OAK-D Lite at the mjpeg_node defaults: colour 1080p ISP-scaled 2/3
          at 30 fps (HFOV 69 deg), mono 400p at 15 fps (HFOV 73 deg), stereo

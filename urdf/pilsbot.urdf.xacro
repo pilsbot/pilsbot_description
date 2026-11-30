@@ -333,6 +333,22 @@
     <origin xyz="0.0 0.0 0.0" rpy="${-pi/2} 0.0 ${-pi/2}"/>
   </joint>
 
+  <!-- SPIKE pilsbot_simulation#19. GNSS antenna (u-blox M8; the frame name
+       is nmea_navsat_driver's default, so /fix in old bags matches) and the
+       BNO085 IMU near the rear axle. TODO: measure both poses on the robot. -->
+  <link name="gps"/>
+  <joint name="gps_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="gps"/>
+    <origin xyz="0.30 0.0 0.40" rpy="0 0 0"/>  <!-- TODO: measure -->
+  </joint>
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0.05 0.0 0.10" rpy="0 0 0"/>  <!-- TODO: measure -->
+  </joint>
+
   <xacro:front_wheel suffix="left" axle_offset="${profile.geometry.front_track / 2}"/>
   <xacro:front_wheel suffix="right" axle_offset="${-profile.geometry.front_track / 2}"/>
   <xacro:rear_wheel suffix="left" axle_offset="${profile.geometry.rear_track / 2}"/>
