@@ -19,7 +19,8 @@
     ${xacro.fatal("pilsbot.urdf.xacro: argument 'controller_overrides' must name the controller overrides params file with hardware:=gazebo")}
   </xacro:if>
   <!-- gazebo only: false leaves the camera sensors out of the <gazebo> block
-       (nothing renders, so control tests run faster). The real URDF is the
+       (nothing renders, so control tests run faster); the GNSS and IMU
+       sensors stay. The real URDF is the
        same either way. Only true or false, case-sensitive (ADR 0009); xacro
        also takes True/False, strips spaces, and an empty value means the
        default. -->
@@ -331,6 +332,22 @@
     <parent link="front_camera_link"/>
     <child link="front_camera_optical_frame"/>
     <origin xyz="0.0 0.0 0.0" rpy="${-pi/2} 0.0 ${-pi/2}"/>
+  </joint>
+
+  <!-- GNSS antenna (u-blox M8). The frame name is nmea_navsat_driver's
+       default, so /fix in old bags matches; /fix refers to this point. -->
+  <link name="gps"/>
+  <joint name="gps_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="gps"/>
+    <origin xyz="0.30 0.0 0.40" rpy="0.0 0.0 0.0"/>  <!-- TODO: measure on the robot -->
+  </joint>
+  <!-- BNO085 IMU near the rear axle (/imu/data). -->
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0.05 0.0 0.10" rpy="0.0 0.0 0.0"/>  <!-- TODO: measure on the robot -->
   </joint>
 
   <xacro:front_wheel suffix="left" axle_offset="${profile.geometry.front_track / 2}"/>
