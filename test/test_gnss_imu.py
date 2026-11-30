@@ -104,14 +104,18 @@ def test_gnss_and_imu_sensors(gazebo):
 
 
 def test_gnss_and_imu_sensors_are_always_on(gazebo):
-    for _, sensor in localisation_sensors(gazebo).values():
+    found = localisation_sensors(gazebo)
+    assert set(found) == set(SENSORS)
+    for _, sensor in found.values():
         assert sensor.findtext('always_on') == 'true'
 
 
 def test_gnss_and_imu_sensors_have_no_noise(gazebo):
     # The relay adds the M8/BNO085 errors; NavSat noise in gz would be in
     # degrees (gz-sensors#325).
-    for _, sensor in localisation_sensors(gazebo).values():
+    found = localisation_sensors(gazebo)
+    assert set(found) == set(SENSORS)
+    for _, sensor in found.values():
         assert sensor.findall('.//noise') == []
 
 
