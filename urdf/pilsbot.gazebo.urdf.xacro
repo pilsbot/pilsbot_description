@@ -17,6 +17,8 @@
        front_camera/camera_info     CameraInfo            -> /front_camera/camera_info
        navsat                       NavSat 1 Hz           -> /fix (pilsbot_simulation's relay)
        imu                          IMU 100 Hz            -> /imu/data (pilsbot_simulation's relay)
+     The relay and the world systems the navsat and imu sensors need come
+     with pilsbot/pilsbot_simulation#21; until then they publish nothing.
      The OAK names are the Humble pilsbot_depthai mjpeg_node's. The robot
      publishes the decoded colour image only with enable_raw_decode:=true,
      the mono images only as image_rect/compressed, and depth as 16UC1 in mm
