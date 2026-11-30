@@ -15,9 +15,14 @@ from test_cameras_arg import GAZEBO, run_xacro, urdf_of
 COLOR = {'oak_rgb', 'front_camera'}
 
 
-def rates(text):
+def rates(text, types=None):
     return {s.get('name'): float(s.findtext('update_rate'))
-            for g in ET.fromstring(text).findall('gazebo') for s in g.findall('sensor')}
+            for g in ET.fromstring(text).findall('gazebo') for s in g.findall('sensor')
+            if types is None or s.get('type') in types}
+
+
+# The image sensors; the GNSS (1 Hz) and IMU (100 Hz) have their own rates.
+CAMERA_TYPES = {'camera', 'depth_camera'}
 
 
 def test_default_is_the_robots_30():
@@ -30,8 +35,8 @@ def test_15_sets_only_the_colour_sensors():
     at_30 = rates(urdf_of(*GAZEBO, 'color_camera_rate:=30'))
     at_15 = rates(urdf_of(*GAZEBO, 'color_camera_rate:=15'))
     assert at_15 == {name: 15.0 if name in COLOR else rate for name, rate in at_30.items()}
-    # The mono and depth cameras stay at 15: all sensors then share ticks.
-    assert set(at_15.values()) == {15.0}
+    # The mono and depth cameras stay at 15: all cameras then share ticks.
+    assert set(rates(urdf_of(*GAZEBO, 'color_camera_rate:=15'), CAMERA_TYPES).values()) == {15.0}
 
 
 def test_15_changes_nothing_but_the_update_rates():

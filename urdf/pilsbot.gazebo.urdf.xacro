@@ -15,6 +15,10 @@
        camera/stereo/depth/points   PointCloudPacked      -> /camera/stereo/points (sim only)
        front_camera/image_raw       Image rgb8 1280x720   -> /front_camera/image_raw
        front_camera/camera_info     CameraInfo            -> /front_camera/camera_info
+       navsat                       NavSat 1 Hz           -> /fix (pilsbot_simulation's relay)
+       imu                          IMU 100 Hz            -> /imu/data (pilsbot_simulation's relay)
+     The relay and the world systems the navsat and imu sensors need come
+     with pilsbot/pilsbot_simulation#21; until then they publish nothing.
      The OAK names are the Humble pilsbot_depthai mjpeg_node's. The robot
      publishes the decoded colour image only with enable_raw_decode:=true,
      the mono images only as image_rect/compressed, and depth as 16UC1 in mm
@@ -24,7 +28,12 @@
 
      No sensor has a <distortion>: Fortress's ogre2 does not render lens
      distortion, so the images are pinhole and camera_info says D = 0 to
-     match (pilsbot/pilsbot_simulation#4). -->
+     match (pilsbot/pilsbot_simulation#4).
+
+     The NavSat and IMU sensors are noise-free: gz applies NavSat noise in
+     degrees (gz-sensors#325), so pilsbot_simulation's relay adds the u-blox
+     M8's and the BNO085's errors and covariances and publishes on the
+     robot's names (/fix in gps, /imu/data in imu_link). -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <!-- Wheel-ground friction. The spike (pilsbot/pilsbot_simulation#1)
@@ -66,7 +75,7 @@
   <!-- config: file name in pilsbot_control/config. overrides: params file
        with the robot profile's controller geometry and use_sim_time, written
        by the launch. gz_ros2_control loads both, in this order.
-       cameras: false leaves out the sensors and nothing else.
+       cameras: false leaves out the camera sensors and nothing else.
        color_camera_rate: update rate [Hz] of oak_rgb and front_camera. -->
   <xacro:macro name="pilsbot_gazebo" params="config overrides cameras color_camera_rate">
     <gazebo>
@@ -80,6 +89,28 @@
     <xacro:pilsbot_wheel_surface link="front_wheel_right"/>
     <xacro:pilsbot_wheel_surface link="rear_wheel_left"/>
     <xacro:pilsbot_wheel_surface link="rear_wheel_right"/>
+
+    <!-- GNSS antenna and IMU, whatever cameras says (localisation runs
+         without cameras). The world needs <spherical_coordinates> and the
+         NavSat and Imu systems. The IMU has no <orientation_reference_frame>,
+         so its orientation is relative to its pose at spawn, like the
+         BNO085's game rotation vector (no absolute heading). -->
+    <gazebo reference="gps">
+      <sensor name="navsat" type="navsat">
+        <always_on>true</always_on>
+        <update_rate>1</update_rate>
+        <topic>navsat</topic>
+        <ignition_frame_id>gps</ignition_frame_id>
+      </sensor>
+    </gazebo>
+    <gazebo reference="imu_link">
+      <sensor name="imu" type="imu">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <topic>imu</topic>
+        <ignition_frame_id>imu_link</ignition_frame_id>
+      </sensor>
+    </gazebo>
 
     <xacro:if value="${cameras}">
     <!-- OAK-D Lite at the mjpeg_node defaults: colour 1080p ISP-scaled 2/3
