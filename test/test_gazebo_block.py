@@ -100,18 +100,21 @@ def sensors(robot):
     found = {}
     for g in robot.findall('gazebo'):
         for s in g.findall('sensor'):
-            assert s.find('camera/image') is not None, \
-                f"sensor {s.get('name')} is not a camera; extend sensors()"
-            image = s.find('camera/image')
-            found[s.get('name')] = {
+            sensor = {
                 'type': s.get('type'),
                 'link': g.get('reference'),
                 'topic': s.findtext('topic'),
                 'frame_id': s.findtext('ignition_frame_id'),
-                'size': (int(image.findtext('width')), int(image.findtext('height'))),
-                'format': image.findtext('format'),
                 'rate': float(s.findtext('update_rate')),
             }
+            if s.get('type') in ('camera', 'depth_camera'):
+                image = s.find('camera/image')
+                sensor['size'] = (int(image.findtext('width')), int(image.findtext('height')))
+                sensor['format'] = image.findtext('format')
+            else:
+                assert s.get('type') in ('navsat', 'imu'), \
+                    f"sensor {s.get('name')} has an unknown type; extend sensors()"
+            found[s.get('name')] = sensor
     return found
 
 
@@ -119,7 +122,8 @@ def test_gazebo_sensors(gazebo):
     # OAK topics and frames of the Humble pilsbot_depthai mjpeg_node (its
     # defaults: colour 1080p ISP-scaled 2/3 at 30 fps, mono 400p at 15 fps,
     # depth aligned to the left mono camera); the CSI camera at the robot's
-    # jetson_camera output size and rate, in its optical frame.
+    # jetson_camera output size and rate, in its optical frame. GNSS and IMU
+    # in the frames of the robot's drivers (test_gnss_imu.py has the rest).
     _, robot = gazebo
     assert sensors(robot) == {
         'oak_rgb': {
@@ -147,6 +151,12 @@ def test_gazebo_sensors(gazebo):
             'topic': 'front_camera/image_raw',
             'frame_id': 'front_camera_optical_frame',
             'size': (1280, 720), 'format': 'R8G8B8', 'rate': 30.0},
+        'navsat': {
+            'type': 'navsat', 'link': 'gps', 'topic': 'navsat',
+            'frame_id': 'gps', 'rate': 1.0},
+        'imu': {
+            'type': 'imu', 'link': 'imu_link', 'topic': 'imu',
+            'frame_id': 'imu_link', 'rate': 100.0},
     }
 
 
